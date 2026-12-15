@@ -79,7 +79,7 @@ fi
 run_step 'shell analysis' "$local_timeout" shellcheck -x -- "${shell_files[@]}"
 run_step 'shell format' "$local_timeout" shfmt -d -- "${shell_files[@]}"
 run_step 'static analysis' "$local_timeout" semgrep scan --config .githooks/lib/semgrep --error --metrics off --disable-version-check --no-git-ignore bb-plugin-theme-builder/src bb-plugin-theme-builder/server.ts bb-plugin-theme-builder/app.tsx
-run_step 'markdown' "$local_timeout" markdownlint-cli2 --config .githooks/lib/markdownlint.jsonc README.md bb-plugin-theme-builder/README.md bb-plugin-theme-builder/PLUGIN_OVERVIEW.md
+run_step 'markdown' "$local_timeout" markdownlint-cli2 README.md bb-plugin-theme-builder/README.md bb-plugin-theme-builder/PLUGIN_OVERVIEW.md
 # The existing journey verifies the server's canonical data root before any appearance mutation.
 run_step 'isolated plugin install' "$local_timeout" bb plugin install "$root/bb-plugin-theme-builder" --yes
 cd "$root/bb-plugin-theme-builder"
