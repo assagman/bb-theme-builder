@@ -1,6 +1,24 @@
 {
   "name": "bb-plugin-theme-builder",
   "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/assagman/bb-theme-builder.git",
+    "directory": "bb-plugin-theme-builder"
+  },
+  "homepage": "https://github.com/assagman/bb-theme-builder#readme",
+  "bugs": {
+    "url": "https://github.com/assagman/bb-theme-builder/issues"
+  },
+  "keywords": [
+    "bb",
+    "bb-plugin",
+    "themes",
+    "palette",
+    "appearance"
+  ],
   "type": "module",
   "engines": {
     "bb": ">=0.42",
@@ -15,6 +33,9 @@
     "server": "./server.ts",
     "app": "./app.tsx",
     "skills": []
+  },
+  "bbMarketplace": {
+    "category": "themes-and-appearance"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

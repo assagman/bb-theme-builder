@@ -220,10 +220,18 @@ CSS import, and plugin-package export are outside v1.
 
 Current browser verification uses bb **0.50.1** with public Plugin SDK
 **0.4.47**. The SDK pin and engine ranges come from the original bb 0.42.1
-scaffold. Use a disposable development server first. This repository has not
-been published to a marketplace.
+scaffold. Use a disposable development server first.
 
-From this package directory, after reviewing the locked dependencies:
+Install a versioned release directly from GitHub with bb:
+
+```sh
+bb plugin install git:https://github.com/assagman/bb-theme-builder.git@^0.1.0 \
+  --plugin theme-builder \
+  --tag-prefix bb-plugin-theme-builder/
+```
+
+Or build and install from this package directory after reviewing the locked
+dependencies:
 
 ```sh
 npm ci --ignore-scripts

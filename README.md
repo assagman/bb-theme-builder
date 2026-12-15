@@ -11,6 +11,16 @@ The implementation is in [`bb-plugin-theme-builder/`](bb-plugin-theme-builder/).
 Read the [user and recovery guide](bb-plugin-theme-builder/README.md) before
 installation.
 
+## Install
+
+Install a versioned release directly from GitHub with bb:
+
+```sh
+bb plugin install git:https://github.com/assagman/bb-theme-builder.git@^0.1.0 \
+  --plugin theme-builder \
+  --tag-prefix bb-plugin-theme-builder/
+```
+
 ## Development
 
 Development takes place directly on `main`. Do not create feature branches or
