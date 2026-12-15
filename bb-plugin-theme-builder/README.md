@@ -225,7 +225,7 @@ scaffold. Use a disposable development server first.
 Install a versioned release directly from GitHub with bb:
 
 ```sh
-bb plugin install git:https://github.com/assagman/bb-theme-builder.git@^0.1.0 \
+bb plugin install git:https://github.com/sagmans/bb-theme-builder.git@^0.1.0 \
   --plugin theme-builder \
   --tag-prefix bb-plugin-theme-builder/
 ```
