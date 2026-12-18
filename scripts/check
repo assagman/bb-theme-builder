@@ -6,20 +6,21 @@ readonly network_timeout=180
 readonly browser_timeout=180
 # Tools pinned in mise.toml; resolved from CHECK_TOOL_ROOT without network auto-install.
 readonly pinned_tools=(node shellcheck shfmt markdownlint-cli2)
+tools_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 root="$(cd -- "$(git rev-parse --show-toplevel)" && pwd -P)"
-tool_root="$(cd -- "${CHECK_TOOL_ROOT:-$root}" && pwd -P)"
+tool_root="$(cd -- "${CHECK_TOOL_ROOT:-$tools_root}" && pwd -P)"
 cd -- "$root"
 # shellcheck source=.githooks/lib/helpers.sh
-. "$root/.githooks/lib/helpers.sh"
+. "$tools_root/.githooks/lib/helpers.sh"
 # shellcheck source=scripts/lib/shell-tools.sh
-. "$root/scripts/lib/shell-tools.sh"
+. "$tools_root/scripts/lib/shell-tools.sh"
 
 activate_pinned_tools "$tool_root" "$root" scripts/check "${pinned_tools[@]}"
 
 # With no runtime configured, check against a throwaway one, so a push or a
 # manual run needs no setup and can never reach the bb in daily use.
 if [[ -z "${BB_THEME_TEST_CDP:-}" ]]; then
-	exec "$root/scripts/disposable-runtime" "$root/scripts/check" "$@"
+	exec "$tools_root/scripts/disposable-runtime" "$tools_root/scripts/check" "$@"
 fi
 : "${BB_DATA_DIR:?Set BB_DATA_DIR to the disposable BB data directory}"
 : "${BB_SERVER_URL:?Set BB_SERVER_URL to the disposable BB URL}"
@@ -29,7 +30,7 @@ fi
 export BB_THEME_TEST_URL="$BB_SERVER_URL"
 export BB_THEME_TEST_DATA_DIR="$BB_DATA_DIR"
 export BB_THEME_TEST_DAEMON_PORT="$BB_HOST_DAEMON_PORT"
-run_step 'disposable runtime identity' "$local_timeout" node scripts/verify-test-environment.mjs
+run_step 'disposable runtime identity' "$local_timeout" node "$tools_root/scripts/verify-test-environment.mjs"
 cd "$root/bb-plugin-theme-builder"
 # Only disposable at_sha worktrees need installation; never replace a clone's dependencies.
 if [[ ! -d node_modules ]]; then
@@ -55,6 +56,9 @@ cleanup_stage_list() {
 	return "$rc"
 }
 trap cleanup_stage_list EXIT
+trap 'exit "$SIGNAL_STATUS_HUP"' HUP
+trap 'exit "$SIGNAL_STATUS_INT"' INT
+trap 'exit "$SIGNAL_STATUS_TERM"' TERM
 stage_list=$(mktemp "${TMPDIR:-/tmp}/${STAGE_LIST_PREFIX}.XXXXXX")
 git ls-files --stage -z >"$stage_list"
 shell_files=()
@@ -72,13 +76,14 @@ while IFS= read -r -d '' entry; do
 done <"$stage_list"
 cleanup_stage_list
 stage_list=''
+trap - EXIT HUP INT TERM
 if [ "${#shell_files[@]}" -eq 0 ]; then
 	printf 'scripts/check: expected tracked shell scripts, found none\n' >&2
 	exit 1
 fi
 run_step 'shell analysis' "$local_timeout" shellcheck -x -- "${shell_files[@]}"
 run_step 'shell format' "$local_timeout" shfmt -d -- "${shell_files[@]}"
-run_step 'static analysis' "$local_timeout" semgrep scan --config .githooks/lib/semgrep --error --metrics off --disable-version-check --no-git-ignore bb-plugin-theme-builder/src bb-plugin-theme-builder/server.ts bb-plugin-theme-builder/app.tsx
+run_step 'static analysis' "$local_timeout" semgrep scan --config "$tools_root/.githooks/lib/semgrep" --error --metrics off --disable-version-check --no-git-ignore bb-plugin-theme-builder/src bb-plugin-theme-builder/server.ts bb-plugin-theme-builder/app.tsx
 run_step 'markdown' "$local_timeout" markdownlint-cli2 README.md bb-plugin-theme-builder/README.md bb-plugin-theme-builder/PLUGIN_OVERVIEW.md
 # The existing journey verifies the server's canonical data root before any appearance mutation.
 run_step 'isolated plugin install' "$local_timeout" bb plugin install "$root/bb-plugin-theme-builder" --yes
